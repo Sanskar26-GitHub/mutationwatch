@@ -155,3 +155,76 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ==========================================
+# MutationWatch - Project Specific Settings
+# ==========================================
+
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Omega local runtime data
+.omega/
+.omega-cache/
+
+# Tirion local data
+.tirion/
+
+# Mutation testing
+.stryker-tmp/
+reports/mutation/
+stryker.log
+stryker-incremental.json
+
+# Test coverage
+coverage/
+.nyc_output/
+.vitest/
+
+# SonarQube
+.scannerwork/
+.sonar/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+
+# Build outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Private execution logs
+logs/
+runs/private/
+
+# Allow reviewed hackathon evidence
+!runs/public/
+!runs/public/*.log
+!runs/public/*.jsonl
