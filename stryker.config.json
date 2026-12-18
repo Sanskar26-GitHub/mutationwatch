@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Educational sample fixture",
+  "testRunner": "vitest",
+  "mutate": ["src/sample/**/*.ts"],
+  "checkers": ["typescript"],
+  "reporters": ["clear-text", "html", "json"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "concurrency": 2,
+  "tsconfigFile": "tsconfig.json"
+}

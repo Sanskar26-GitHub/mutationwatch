@@ -1,0 +1,23 @@
+{
+  "name": "mutationwatch",
+  "version": "1.0.0",
+  "description": "MutationWatch is an autonomous AI-powered test quality engineering platform that uses Omega, Tirion, StrykerJS and SonarQube to identify weak tests, generate stronger test cases and verify improvements overnight.",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "mutation": "stryker run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.12",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
