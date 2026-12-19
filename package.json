@@ -13,7 +13,12 @@
     "agents:run": "node dist/src/cli/agents.js run",
     "agents:status": "node dist/src/cli/agents.js status",
     "agents:resume": "node dist/src/cli/agents.js resume",
-    "agents:fixture": "node dist/src/cli/agents.js run --fixture"
+    "agents:fixture": "node dist/src/cli/agents.js run --fixture",
+    "watch:check": "node scripts/watch.mjs check",
+    "watch:sonar": "node scripts/watch.mjs sonar",
+    "watch:report": "node scripts/watch.mjs report",
+    "watch:run": "node scripts/watch.mjs run",
+    "watch:resume": "node scripts/watch.mjs resume"
   },
   "keywords": [],
   "author": "",
