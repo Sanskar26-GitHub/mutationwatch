@@ -18,7 +18,8 @@
     "watch:sonar": "node scripts/watch.mjs sonar",
     "watch:report": "node scripts/watch.mjs report",
     "watch:run": "node scripts/watch.mjs run",
-    "watch:resume": "node scripts/watch.mjs resume"
+    "watch:resume": "node scripts/watch.mjs resume",
+    "dashboard": "node dashboard/server.mjs"
   },
   "keywords": [],
   "author": "",
