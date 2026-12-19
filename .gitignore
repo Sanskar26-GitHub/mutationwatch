@@ -229,3 +229,5 @@ runs/private/
 !runs/public/*.log
 !runs/public/*.jsonl
 /runs/baselines/
+
+/runs/
