@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "_comment": "Educational sample fixture",
+  "ignorePatterns": ["runs/**", "dist/**", "evidence/**", "tests/*.test.ts", "tests/analyzer/**", "src/analyzer/**", "src/cli/**", "src/tools/**"],
   "testRunner": "vitest",
   "mutate": ["src/sample/**/*.ts"],
   "checkers": ["typescript"],
