@@ -19,7 +19,14 @@
     "watch:report": "node scripts/watch.mjs report",
     "watch:run": "node scripts/watch.mjs run",
     "watch:resume": "node scripts/watch.mjs resume",
-    "dashboard": "node dashboard/server.mjs"
+    "dashboard": "node dashboard/server.mjs",
+    "shift:start": "node dist/src/nightshift/cli.js start",
+    "shift:status": "node dist/src/nightshift/cli.js status",
+    "shift:pause": "node dist/src/nightshift/cli.js pause",
+    "shift:resume": "node dist/src/nightshift/cli.js resume",
+    "shift:stop": "node dist/src/nightshift/cli.js stop",
+    "shift:report": "node scripts/report-generator.mjs",
+    "shift:check": "vitest run tests/nightshift"
   },
   "keywords": [],
   "author": "",

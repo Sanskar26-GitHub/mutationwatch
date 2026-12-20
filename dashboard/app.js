@@ -36,6 +36,21 @@ function historyList() {
 }
 function render() {
   active = data.rows.find((r) => r.id === selected) || data.rows[0];
+  
+  const ns = $("#nightshifts");
+  if (data.nightshifts?.length) {
+    ns.innerHTML = `<article class="nightshift"><h2>Night Shift</h2>` + 
+      data.nightshifts.map(n => `
+        <div class="row">
+            <span>Shift: ${n.shiftId}</span>
+            <span class="push">${n.status}</span>
+        </div>
+        <progress value="${n.completedTasks.length}" max="${n.config.maxTasks}"></progress>
+      `).join('') + `</article>`;
+  } else {
+    ns.innerHTML = '';
+  }
+
   const r = active || {},
     s = data.sonar || {},
     m = s.metrics || {},

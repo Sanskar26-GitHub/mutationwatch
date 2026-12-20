@@ -36,8 +36,14 @@ const generation = agent({
   tools: [],
   instructions:
     common +
-    ' Produce a regression test for the ORIGINAL function. Respond ONLY with a JSON object {"cases":[{"args":[...],"expected":number}]} using 1 to 4 cases. For errors replace expected with "throws":"exact message". No extra keys, code, markdown or descriptions. ' +
-    'calculateDiscount takes [amount]. calculateShipping takes [amount,type] including an unsupported string when testing validation. processOrder takes [{"quantity":number,"unitPrice":number},type] and returns an object with subtotal, discount, shipping, total (use that entire object as expected). Numbers may use "NaN" or "Infinity" as input only. Test the distinguishing case from the analysis.',
+    ' Produce a regression test for the ORIGINAL function. ' +
+    'Respond ONLY with a JSON object {"cases":[...]} using 1 to 4 cases. ' +
+    'For processOrder, for each case, use: {"args":[{"quantity":number,"unitPrice":number},string],"expected":{"subtotal":number,"discount":number,"shipping":number,"total":number}} OR {"args":[{"quantity":number,"unitPrice":number},string],"throws":"exact message"}. ' +
+    'For other functions, use {"args":[...],"expected":number} OR {"args":[...],"throws":"exact message"}. ' +
+    'For quantity validation, generate cases with quantity 0, -1, or fractional values. ' +
+    'No extra keys, code, markdown, or descriptions. ' +
+    'calculateDiscount takes [amount]. calculateShipping takes [amount,type] (including unsupported string). ' +
+    'Test the distinguishing case from the analysis.',
 });
 
 export function makeWorkflow(ctx: Context, verify: typeof runVerification = runVerification) {

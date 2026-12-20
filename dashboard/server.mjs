@@ -2,8 +2,11 @@ import fs from "node:fs";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+
 const base = "runs/agents",
+  nightshiftBase = "runs/nightshift",
   local = (p) => new URL(p, import.meta.url);
+
 function read(p, raw = false) {
   try {
     if (fs.lstatSync(p).isSymbolicLink() || fs.statSync(p).size > 4000000)
@@ -14,12 +17,16 @@ function read(p, raw = false) {
     return null;
   }
 }
+
 export function data() {
   const sonar =
     read("runs/quality/sonar.json") ??
     read("runs/quality/dashboard.json")?.sonar;
+  
   const rows = [];
   let skipped = 0;
+
+  // Existing runs
   for (const e of fs.existsSync(base)
     ? fs.readdirSync(base, { withFileTypes: true })
     : []) {
@@ -61,14 +68,32 @@ export function data() {
       candidate: read(dir + "candidate.test.ts", true)?.slice(0, 20000),
     });
   }
+
+  // Night Shift runs
+  const nightshifts = [];
+  for (const e of fs.existsSync(nightshiftBase)
+    ? fs.readdirSync(nightshiftBase, { withFileTypes: true })
+    : []) {
+    if (!e.isDirectory()) continue;
+    const dir = nightshiftBase + "/" + e.name + "/",
+      r = read(dir + "shift.json");
+    if (r) {
+      nightshifts.push(r);
+    }
+  }
+
   return {
     rows: rows.sort((a, b) =>
       String(b.updated).localeCompare(String(a.updated)),
+    ),
+    nightshifts: nightshifts.sort((a, b) =>
+      b.lastUpdated - a.lastUpdated,
     ),
     sonar,
     skipped,
   };
 }
+
 if (path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.MW_PORT || 4173);
   const routes = {

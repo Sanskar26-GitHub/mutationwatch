@@ -39,11 +39,57 @@ function numericLiteral(value: unknown): string {
 
 // No provider text is evaluated. Imports, symbols, arguments and assertions are
 // selected by this renderer. A candidate may exercise runtime input validation.
+// MW structured input normalization. Never evaluate model text.
+function parseCases(text: string, fn: string): unknown {
+  // Skip complete JSON strings, including escaped quotes.
+  const fixed = text.replace(/"(?:[^"\\]|\\.)*"|([[:,]\s*)(-?Infinity|NaN)(?=\s*[,}\]])/g,
+    (token, sep, value) => sep ? sep + JSON.stringify(value) : token);
+  const obj: unknown = JSON.parse(fixed);
+  if (!record(obj) || !Array.isArray(obj.cases)) return obj;
+  for (const c of obj.cases) {
+    if (!record(c)) continue;
+    if (fn === 'calculateShipping' && record(c.args)) {
+      const a = c.args;
+      if (exact(a,['amount','type'])) c.args = [a.amount,a.type];
+      else if (exact(a,['amount','shippingType'])) c.args = [a.amount,a.shippingType];
+    }
+    // MW validation-only repairs. Retain the model's explicit error assertion.
+    if (Array.isArray(c.args) && c.args.length === 2) {
+      const [input, method] = c.args;
+      if (fn === 'calculateShipping' && number(input) && input >= 0 &&
+          typeof method === 'string' && method !== 'standard' && method !== 'express' &&
+          c.throws === 'Unsupported shipping type' && record(c.expected) &&
+          exact(c.expected, ['subtotal','discount','shipping','total']) &&
+          Object.values(c.expected).every(number)) {
+        console.warn('Shipping: discarded unrelated order summary for unsupported method');
+        delete c.expected;
+      }
+      if (fn === 'processOrder' && method === null && record(input) &&
+          number(input.quantity) && Number.isInteger(input.quantity) && input.quantity > 0 &&
+          c.throws === 'Invalid unit price' &&
+          ((number(input.unitPrice) && input.unitPrice <= 0) ||
+          ['NaN','Infinity','-Infinity'].some(v => input.unitPrice === v))) {
+        console.warn('Invalid unit price case: using standard for unused shipping method');
+        c.args[1] = 'standard';
+      }
+    }
+    if (c.expected === null && typeof c.throws === 'string') delete c.expected;
+    if (c.throws === null && Object.hasOwn(c,'expected')) delete c.throws;
+    if (record(c.expected) && exact(c.expected,['throws']) && !Object.hasOwn(c,'throws')) {
+      c.throws = c.expected.throws;
+      delete c.expected;
+    }
+    if (typeof c.expected === 'string' && ['NaN','Infinity','-Infinity'].includes(c.expected))
+      throw Error('Non-finite expectation');
+  }
+  return obj;
+}
+
 export function renderCandidate(task: Task, answer: string): string {
   const { fn, file } = sample(task);
   if (typeof answer !== 'string' || answer.length > 16000)
     throw new Error('Invalid candidate response size');
-  const data: unknown = JSON.parse(answer.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1'));
+  const data: unknown = parseCases(answer.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1'), fn);
   if (
     !record(data) ||
     !exact(data, ['cases']) ||
