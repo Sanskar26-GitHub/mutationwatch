@@ -1,3 +1,16 @@
+import { discover, inspect, signature } from "./interactions.js";
+import { execFileSync } from "node:child_process";
+function revision(root: string) {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "unknown";
+  }
+}
 import type { ShiftState, ShiftConfig, ShiftStatus } from "./types.js";
 import * as fs from "node:fs";
 import { join, resolve } from "node:path";
@@ -18,6 +31,8 @@ import type { Task } from "../analyzer/task-generator.js";
 export const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 export type State = ShiftState & {
   version: 2;
+  commit?: string;
+  suite?: string;
   mode: "offline" | "live";
   results: Record<string, string>;
   reason?: string;
@@ -141,6 +156,8 @@ export class NightShiftController {
       ? this.status()
       : {
           version: 2,
+          commit: revision(this.root),
+          suite: this.config.interactions ? signature(this.root) : undefined,
           shiftId: this.id,
           mode: this.offline ? "offline" : "live",
           status: "CREATED",
@@ -164,8 +181,16 @@ export class NightShiftController {
     if (resume && !["RUNNING", "PAUSED", "FAILED"].includes(s.status))
       throw Error("Shift is terminal");
     if (base.id !== s.baselineId) throw Error("Baseline changed");
+    if (s.config.interactions && s.suite !== signature(this.root))
+      throw Error("Quality suite changed");
     const events = (event: string, extra = {}) =>
-      logExecution(this.dir, { event, mode: s.mode, ...extra });
+      logExecution(this.dir, {
+        event,
+        mode: s.mode,
+        shiftId: this.id,
+        activeMs: s.activeDurationMs,
+        ...extra,
+      });
     let last = Date.now();
     const tick = () => {
       const t = Date.now();
@@ -178,6 +203,14 @@ export class NightShiftController {
       saveJson(this.dir, "shift.json", s);
     };
     const finish = (status: ShiftStatus, reason: string) => {
+      if (
+        (status === "COMPLETED" || status === "WORK_EXHAUSTED") &&
+        s.failedTasks.length &&
+        !s.completedTasks.length
+      ) {
+        status = "FAILED";
+        reason = "Every task failed. " + reason;
+      }
       s.status = status;
       s.reason = reason;
       s.endTime = Date.now();
@@ -206,8 +239,15 @@ export class NightShiftController {
     delete s.endTime;
     delete s.reason;
     persist();
-    events(resume ? "RESUME" : "START");
-    const timer = setInterval(persist, 5000);
+    events(resume ? "RESUME" : "START", {
+      commit: s.commit,
+      baseline: s.baselineId,
+      config: s.config,
+    });
+    const timer = setInterval(() => {
+      persist();
+      events("HEARTBEAT", { id: s.currentTaskId });
+    }, 15000);
     try {
       const prior: string[] = [];
       let baseline: Report = base.report;
@@ -227,15 +267,114 @@ export class NightShiftController {
         prior.push(src);
         baseline = JSON.parse(report);
       }
+      const jobs = s.config.interactions
+        ? discover(this.root, base.report)
+        : [];
+      let cursor = 0;
+      if (s.config.auditOnly && !jobs.length)
+        throw Error("No interaction suite");
+      const singles = new Map<string, string[]>();
+      for (const j of jobs) {
+        if (j.edits.length === 1 && s.completedTasks.includes(j.taskId))
+          singles.set(
+            j.edits[0].key,
+            json(join(this.dir, "tasks", j.taskId, "observation.json")).failed,
+          );
+      }
+      let errors = 0;
       for (;;) {
         const terminal = boundary();
         if (terminal) return terminal;
-        const queue = remaining(base.report, baseline, base.tasks).filter(
-          (t) => !Object.hasOwn(s.results, t.taskId),
-        );
+        const queue = s.config.auditOnly
+          ? []
+          : remaining(base.report, baseline, base.tasks).filter(
+              (t) => !Object.hasOwn(s.results, t.taskId),
+            );
         const task = s.currentTaskId
           ? queue.find((t) => t.taskId === s.currentTaskId)
           : queue[0];
+        if (
+          !task &&
+          (!s.currentTaskId || s.currentTaskId.startsWith("QUALITY-"))
+        ) {
+          while (
+            cursor < jobs.length &&
+            Object.hasOwn(s.results, jobs[cursor].taskId)
+          )
+            cursor++;
+          const job = jobs[cursor++];
+          if (job) {
+            const id = job.taskId;
+            if (s.currentTaskId && s.currentTaskId !== id)
+              throw Error("Quality checkpoint mismatch");
+            if (cursor > 1 && s.results[jobs[0].taskId] !== "CONTROL_PASS")
+              throw Error("Clean control missing");
+            if (signature(this.root) !== s.suite)
+              throw Error("Source or tests changed during audit");
+            const dir = join(this.dir, "tasks", id),
+              runId = s.currentRunId ?? randomUUID();
+            s.currentRunId = runId;
+            s.currentTaskId = id;
+            s.attemptCounts[id] = (s.attemptCounts[id] ?? 0) + 1;
+            persist();
+            events("ATTEMPT", {
+              id,
+              runId,
+              category: "QUALITY",
+              order: job.edits.length,
+            });
+            const began = Date.now();
+            try {
+              const result = await inspect(this.root, job, prior, dir, runId);
+              if (job.edits.length === 1)
+                singles.set(job.edits[0].key, result.failed);
+              const comparable = job.edits.every((e) => singles.has(e.key));
+              const masked = comparable
+                ? [
+                    ...new Set(
+                      job.edits.flatMap((e) => singles.get(e.key) ?? []),
+                    ),
+                  ].filter((name) => !result.failed.includes(name))
+                : null;
+              saveJson(dir, "observation.json", {
+                job,
+                ...result,
+                masked,
+                runId,
+                elapsedMs: Date.now() - began,
+              });
+              s.results[id] = result.status;
+              s.completedTasks.push(id);
+              errors = 0;
+              events("QUALITY_RESULT", {
+                id,
+                runId,
+                status: result.status,
+                masked: masked?.length,
+                elapsedMs: Date.now() - began,
+              });
+            } catch (e) {
+              s.failedTasks.push(id);
+              s.results[id] = "FAILED";
+              errors++;
+              events("QUALITY_ERROR", {
+                id,
+                runId,
+                message: String(e).slice(0, 200),
+              });
+              if (!job.edits.length || errors >= 3) {
+                delete s.currentTaskId;
+                delete s.currentRunId;
+                throw e;
+              }
+            }
+            delete s.currentTaskId;
+            delete s.currentRunId;
+            persist();
+            console.log(id, s.results[id]);
+            continue;
+          }
+        }
         if (!task && s.currentTaskId) throw Error("Interrupted task missing");
         if (!task) return finish("WORK_EXHAUSTED", "No eligible tasks");
         const id = task.taskId,
@@ -247,7 +386,12 @@ export class NightShiftController {
         s.attemptCounts[id] = (s.attemptCounts[id] ?? 0) + 1;
         fs.mkdirSync(dir, { recursive: true });
         persist();
-        events("ATTEMPT", { id, runId, attempt: s.attemptCounts[id] });
+        events("ATTEMPT", {
+          id,
+          runId,
+          category: "MUTATION",
+          attempt: s.attemptCounts[id],
+        });
         let result: Awaited<ReturnType<typeof work>> | undefined;
         try {
           result = await this.worker(
@@ -256,11 +400,17 @@ export class NightShiftController {
             fs.existsSync(join(dir, "checkpoint.json")),
           );
         } catch (e) {
-          const message = String(e).slice(0, 650);
+          const raw = String(e);
+          const message =
+            /429|rate.limit|resource_exhausted|ETIMEDOUT|ECONNRESET/i.test(raw)
+              ? "Transient provider or network failure (rate limit/timeout)"
+              : /verification/i.test(raw)
+                ? "Verification failed. Inspect private task evidence."
+                : "Task failed. Inspect private task evidence.";
           events("ERROR", { id, message });
           if (
             /429|rate.limit|resource_exhausted|ETIMEDOUT|ECONNRESET/i.test(
-              message,
+              raw,
             ) &&
             s.attemptCounts[id] <= s.config.retryLimit
           ) {
@@ -282,10 +432,11 @@ export class NightShiftController {
           if (result.status === "ACCEPTED") {
             if (
               this.offline ||
+              result.originalScore !== s.currentScore ||
+              !Number.isFinite(result.updatedScore) ||
               !result.killedByCandidate ||
               result.regressionDetected ||
-              !(result.updatedScore > s.currentScore) ||
-              result.originalScore !== s.currentScore
+              !(result.updatedScore > s.currentScore)
             )
               throw Error("Invalid acceptance");
             const src = fs.readFileSync(join(dir, "candidate.test.ts"), "utf8"),
@@ -309,7 +460,13 @@ export class NightShiftController {
         delete s.currentRunId;
         persist();
         console.log(id, s.results[id]);
-        events("RESULT", { id, status: s.results[id], score: s.currentScore });
+        events("RESULT", {
+          id,
+          runId,
+          category: "MUTATION",
+          status: s.results[id],
+          score: s.currentScore,
+        });
       }
     } catch (e) {
       finish("FAILED", String(e).slice(0, 500));

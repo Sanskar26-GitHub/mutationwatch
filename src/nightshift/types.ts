@@ -1,18 +1,20 @@
-export type ShiftStatus = 
-  | 'CREATED'
-  | 'RUNNING'
-  | 'PAUSING'
-  | 'PAUSED'
-  | 'RECOVERING'
-  | 'STOPPING'
-  | 'COMPLETED'
-  | 'WORK_EXHAUSTED'
-  | 'FAILED'
-  | 'CANCELLED';
+export type ShiftStatus =
+  | "CREATED"
+  | "RUNNING"
+  | "PAUSING"
+  | "PAUSED"
+  | "RECOVERING"
+  | "STOPPING"
+  | "COMPLETED"
+  | "WORK_EXHAUSTED"
+  | "FAILED"
+  | "CANCELLED";
 
 export interface ShiftConfig {
   durationHours: number;
   maxTasks: number;
+  interactions?: boolean;
+  auditOnly?: boolean;
   retryLimit: number;
 }
 

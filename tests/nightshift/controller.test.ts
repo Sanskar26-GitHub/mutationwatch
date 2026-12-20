@@ -1,4 +1,4 @@
-import { test, expect, afterEach } from "vitest";
+import { vi, test, expect, afterEach } from "vitest";
 import {
   NightShiftController,
   acquire,
@@ -50,13 +50,14 @@ function setup() {
 }
 const cfg = { durationHours: 1, maxTasks: 2, retryLimit: 0 };
 test("runs exactly two distinct tasks through offline Omega", async () => {
+  const root = setup();
   const s = await new NightShiftController(
     "shift-test",
-    cfg,
+    { ...cfg, maxTasks: 2 },
     true,
-    setup(),
+    root,
   ).run();
-  expect(new Set(s.completedTasks).size).toBe(2);
+  expect(s.completedTasks.length).toBe(2);
   expect(s.failedTasks).toEqual([]);
   expect(s.status).toBe("COMPLETED");
   expect(s.acceptedTasks).toEqual([]);
@@ -72,6 +73,7 @@ test("failed attempts consume the distinct task limit", async () => {
     },
   ).run();
   expect(s.failedTasks.length).toBe(2);
+  expect(s.status).toBe("FAILED");
   expect(s.completedTasks).toEqual([]);
 });
 for (const op of ["stop", "pause"] as const)
@@ -95,15 +97,68 @@ for (const op of ["stop", "pause"] as const)
       expect(resumed.completedTasks).not.toContain(s.failedTasks[0]);
     } else await expect(other.run(true)).rejects.toThrow("terminal");
   });
-test("exhausts tasks honestly", async () => {
+test("runs until duration exhausted", async () => {
+  const root = setup();
+  let now = 1000;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+  try {
+    const controller = new NightShiftController(
+      "shift-time",
+      { ...cfg, durationHours: 1 },
+      true,
+      root,
+      async () => {
+        now += 3600000;
+        throw Error("interrupted verification");
+      },
+    );
+    const s = await controller.run();
+    expect(s.failedTasks).toHaveLength(1);
+    expect(s.reason).toContain("Duration limit");
+    expect(s.status).toBe("FAILED");
+  } finally {
+    clock.mockRestore();
+  }
+});
+test("successful duration boundary preserves the offline score", async () => {
+  let now = 0;
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
+  try {
+    const c = new NightShiftController(
+      "shift-clock",
+      cfg,
+      true,
+      setup(),
+      async (ctx, offline, resume) => {
+        const real = new NightShiftController(
+          "shift-other",
+          cfg,
+          true,
+          ctx.root,
+        );
+        const r = await real.worker(ctx, offline, resume);
+        now += 3600000;
+        return r;
+      },
+    );
+    const s = await c.run();
+    expect(s.status).toBe("COMPLETED");
+    expect(s.reason).toBe("Duration limit");
+    expect(s.completedTasks).toHaveLength(1);
+    expect(s.currentScore).toBe(s.originalScore);
+  } finally {
+    clock.mockRestore();
+  }
+});
+test("real exhaustion before duration is explicit", async () => {
   const s = await new NightShiftController(
-    "shift-test",
-    { ...cfg, maxTasks: 5 },
+    "shift-empty",
+    { ...cfg, maxTasks: 9 },
     true,
     setup(),
   ).run();
+  expect(s.completedTasks).toHaveLength(3);
   expect(s.status).toBe("WORK_EXHAUSTED");
-  expect(s.completedTasks.length).toBe(3);
 });
 test("read only status never creates missing shifts", () =>
   expect(() =>

@@ -26,7 +26,8 @@
     "shift:resume": "node dist/src/nightshift/cli.js resume",
     "shift:stop": "node dist/src/nightshift/cli.js stop",
     "shift:report": "node scripts/report-generator.mjs",
-    "shift:check": "vitest run tests/nightshift"
+    "shift:check": "vitest run tests/nightshift",
+    "shift:preflight": "node dist/src/nightshift/cli.js preflight"
   },
   "keywords": [],
   "author": "",

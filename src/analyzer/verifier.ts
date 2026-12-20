@@ -68,17 +68,11 @@ export function prepareWorkspace(
       code,
     ),
   );
-  try {
-    const target = join(cwd, "node_modules");
-    if (existsSync(target))
-      rmSync(target, { recursive: true, force: true });
-    // In test environment, just create the dir, don't symlink
-    mkdirSync(target, { recursive: true });
-    // Pretend vitest exists in node_modules for test verification
-    mkdirSync(join(target, "vitest"), { recursive: true });
-  } catch (e) {
-    console.warn("Failed to create node_modules dummy:", e);
+  // Workspaces under the project inherit its real dependencies.
+  if (!existsSync(join(cwd, "..", "..", "node_modules", "vitest", "package.json"))) {
+    symlinkSync(join(root,"node_modules"),join(cwd,"node_modules"),process.platform==="win32"?"junction":"dir");
   }
+
 }
 
 export function validateVitest(data: {

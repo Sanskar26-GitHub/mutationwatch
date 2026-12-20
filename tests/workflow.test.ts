@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { it, expect, afterEach } from 'vitest';
 import { readFileSync, mkdtempSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +17,7 @@ const task = {
   priority: 'HIGH',
   priorityReason: 'branch',
   status: 'PENDING' as const,
+  category: 'MUTATION' as const,
 };
 const dirs: string[] = [];
 function context(): Context {
@@ -36,9 +38,10 @@ it('passes a typed context and fails before generation if fields are missing', (
 it('uses a sample-only workspace with available modules and no nested workflow tests', () => {
   const { root, dir } = context();
   prepareWorkspace(root, dir, '// fixture');
+  expect(createRequire(join(dir,'entry.js')).resolve('vitest')).toContain('vitest');
   for (const f of ['runs', 'tests/verification.test.ts', 'src/analyzer', 'tests/workflow.test.ts'])
     expect(existsSync(join(dir, f))).toBe(false);
-  for (const f of ['node_modules/vitest', 'tests/sample/order.test.ts', 'stryker.config.json'])
+  for (const f of ['tests/sample/order.test.ts', 'stryker.config.json'])
     expect(existsSync(join(dir, f))).toBe(true);
 });
 it('executes real Omega steps and resumes a failed verification without calling the model again', async () => {

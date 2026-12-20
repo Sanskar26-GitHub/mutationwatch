@@ -10,10 +10,11 @@ export interface Task {
   priority: string;
   priorityReason: string;
   status: 'PENDING';
+  category: 'MUTATION' | 'QUALITY';
 }
 
-export function generateTasks(mutants: PrioritizedMutation[]): Task[] {
-  return mutants.map(m => {
+export function generateTasks(mutants: PrioritizedMutation[], additionalQualityTasks: Omit<Task, 'taskId' | 'status' | 'category'>[] = []): Task[] {
+  const tasks: Task[] = mutants.map(m => {
     const fingerprint = createHash('sha256')
       .update(m.filePath + m.id + m.originalCode + m.replacement)
       .digest('hex')
@@ -27,7 +28,22 @@ export function generateTasks(mutants: PrioritizedMutation[]): Task[] {
       replacementCode: m.replacement,
       priority: m.priority,
       priorityReason: m.priorityExplanation,
-      status: 'PENDING'
+      status: 'PENDING',
+      category: 'MUTATION'
     };
   });
+
+  for (const q of additionalQualityTasks) {
+    const fingerprint = createHash('sha256')
+      .update(q.sourceFile + q.mutationId + q.originalCode + q.replacementCode)
+      .digest('hex')
+      .substring(0, 16);
+    tasks.push({
+      ...q,
+      taskId: `QUALITY-${fingerprint}`,
+      status: 'PENDING',
+      category: 'QUALITY'
+    });
+  }
+  return tasks;
 }

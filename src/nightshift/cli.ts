@@ -3,25 +3,41 @@ import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { NightShiftController, json } from "./controller.js";
+import { preflight } from "./preflight.js";
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);
   const { values: v } = parseArgs({
     args,
     options: {
       limit: { type: "string" },
+      interactions: { type: "boolean" },
+      pilot: { type: "boolean" },
+      "audit-only": { type: "boolean" },
       "duration-hours": { type: "string" },
       "retry-limit": { type: "string" },
       "shift-id": { type: "string" },
       offline: { type: "boolean" },
     },
   });
-  if (!["start", "resume", "pause", "stop", "status"].includes(cmd))
+  if (
+    !["start", "resume", "pause", "stop", "status", "preflight"].includes(cmd)
+  )
     throw Error("Unknown command");
+  if (cmd === "preflight") return preflight(process.cwd(), Boolean(v.pilot));
+  if (v.pilot || (cmd !== "start" && (v.interactions || v["audit-only"])))
+    throw Error("Use --pilot with preflight, --interactions with start");
   const offline = v.offline ?? false;
   const folder = join("runs", offline ? "nightshift-offline" : "nightshift");
   const config = {
     durationHours: Number(v["duration-hours"] ?? 6),
-    maxTasks: Number(v.limit ?? 100),
+    maxTasks: Number(
+      v.limit ??
+        (v["duration-hours"] || v.interactions || v["audit-only"]
+          ? Number.MAX_SAFE_INTEGER
+          : 100),
+    ),
+    interactions: Boolean(v.interactions || v["audit-only"]),
+    auditOnly: Boolean(v["audit-only"]),
     retryLimit: Number(v["retry-limit"] ?? 2),
   };
   if (
