@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MutationWatch · Night shift</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="38">
+          <rect width="40" height="40" rx="12" fill="#6845ff" />
+          <path
+            d="M5 21h7l5-12 6 22 5-12h7"
+            fill="none"
+            stroke="white"
+            stroke-width="3"
+            stroke-linejoin="round"
+          /></svg
+        >MutationWatch
+      </div>
+      <nav>
+        <a href="#overview">Overview</a><a href="#tasks">Tasks</a
+        ><a href="#activity">Activity</a><a href="#quality">Quality</a>
+      </nav>
+      <button id="theme" aria-label="Toggle color theme">◐ Theme</button>
+    </header>
+    <main>
+      <div id="tools">
+        <div>
+          <small>MIDNIGHT PROTOCOL</small>
+          <h1>Night shift</h1>
+        </div>
+        <div class="actions">
+          <select id="shift" aria-label="Choose shift"></select
+          ><button id="refresh">↻ Refresh</button
+          ><button id="json">↓ JSON</button
+          ><button class="primary" id="report">↓ Morning report</button>
+        </div>
+      </div>
+      <div class="headline" id="syncbar">
+        <div>
+          <span id="link" class="chip"></span>
+          <span id="pulse" class="chip"></span>
+        </div>
+        <label><input id="auto" type="checkbox" /> Auto-refresh · 30s</label>
+      </div>
+      <div id="notice" role="status">Reading local evidence…</div>
+      <div id="view"></div>
+    </main>
+    <dialog>
+      <button id="close">Close ×</button>
+      <div id="details"></div>
+    </dialog>
+  </body>
+</html>
