@@ -187,14 +187,60 @@ function foot(data) {
     "</footer>"
   );
 }
-function reportHTML(data, css) {
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MutationWatch | Morning report</title><style>${css}</style><main class="report"><small>MUTATIONWATCH / MIDNIGHT PROTOCOL</small><h1>Morning report</h1><p>Captured ${date(data.captured)} · ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)} · ${data.shift.status === "COMPLETED" ? "Shift ended" : "Interim snapshot"} · Status as recorded</p>${overview(data, true)}
- <section><h2>Mutation decisions</h2>${
+async function reviewTask(data, row) {
+  const title = "<h3>" + esc(row.status) + " · " + esc(row.id) + "</h3>";
+  try {
+    const task = await get("/api?" + new URLSearchParams({
+      id: data.shift.shiftId, task: row.id,
+    }));
+    if (task.task !== row.id) throw Error("Task mismatch");
+    if (row.status === "FAILED") {
+      const failed = task.workflow?.find(x =>
+        x.status === "failed" || (x.kind || x.event) === "workflow.step.failed");
+      if (failed?.node) {
+        return title + "<p>Omega recorded a failure during " + esc(failed.node) +
+          " at " + esc(time(failed.at)) +
+          ". Check the private task error before retrying. The workflow event alone does not explain the cause.</p>";
+      }
+    }
+    const obs = task.observation;
+    if (row.status === "SURVIVED" && obs?.edits?.length) {
+      const edits = obs.edits.map(e => line(e.name, e.replacement)).join("");
+      const discount = obs.edits.length === 1 && obs.edits[0].name === "discount" &&
+        obs.edits[0].replacement === "amount <= 0";
+      return title + "<p>The suite ran " + num(obs.total) +
+        " tests without detecting this change. Review the replacement below.</p>" +
+        edits + (discount ?
+          "<p>Check the boundary at zero. If zero is valid, test that it returns zero without throwing, then rerun the surviving check.</p><pre>expect(calculateDiscount(0)).toBe(0)</pre>" :
+          "<p>Compare the original and edited behaviour before adding an assertion.</p>");
+    }
+  } catch {
+    return title + "<p>Task evidence unavailable during export.</p>";
+  }
+  return title + "<p>See the task record for further investigation.</p>";
+}
+async function exportMorning(data) {
+  const focus = ["FAILED", "SURVIVED"].map(status =>
+    data.rows.find(r => r.status === status)).filter(Boolean);
+  const notes = await Promise.all(focus.map(row => reviewTask(data, row)));
+  const css = Array.from(document.styleSheets[0].cssRules, x => x.cssText).join("\n");
+  if (d?.shift.shiftId !== data.shift.shiftId) throw Error("Shift changed");
+  download(reportHTML(data, css, notes.join("")), "text/html", "-morning.html");
+}
+function reportHTML(data, css, notes = "") {
+  const shift = data.shift;
+  const summary = `<section style="margin-bottom:1rem"><h2>Shift summary</h2>
+  <p>Mutation score from ${pct(shift.originalScore)} to ${pct(shift.currentScore)}.
+  Omega recorded ${num(data.mutations)} mutation tasks and ${num(data.checks)} separate audit checks.
+  Tirion generation records saved: ${num(data.generations)}.</p></section>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MutationWatch | Morning report</title><style>${css}</style><main class="report"><small>MUTATIONWATCH / MIDNIGHT PROTOCOL</small><h1>Morning report</h1><p>Captured ${date(data.captured)} · ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)} · ${data.shift.status === "COMPLETED" ? "Shift ended" : "Interim snapshot"} · Status as recorded</p>${summary}${overview(data, true)}
+ <section><h2>Mutation decisions · earliest first</h2>${
    data.rows
      .filter((r) => r.type === "Mutation")
-     .map((r) =>
+     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+     .map((r, index) =>
        line(
-         r.id + " · " + (r.sourceFile || "No verification report"),
+         (index + 1) + ". " + r.id + " · " + (r.sourceFile || "No verification report"),
          r.status +
            (r.targetBefore
              ? " · " + r.targetBefore + " → " + r.targetAfter
@@ -202,7 +248,7 @@ function reportHTML(data, css) {
        ),
      )
      .join("") || "<p>No decisions yet.</p>"
- }<h3>Next steps</h3>${follow(data)}</section><div class="grid">${history(data) + quality(data)}</div>${foot(data)}</main></html>`;
+ }<h3>Next steps</h3>${follow(data)}${notes}</section><div class="grid">${history(data) + quality(data)}</div>${foot(data)}</main></html>`;
 }
 function table() {
   const q = $("search").value.toLowerCase(),
@@ -366,15 +412,9 @@ function download(body, type, suffix) {
 }
 $("json").onclick = () =>
   download(JSON.stringify(d, null, 2), "application/json", ".json");
-$("report").onclick = () =>
-  download(
-    reportHTML(
-      d,
-      Array.from(document.styleSheets[0].cssRules, (x) => x.cssText).join("\n"),
-    ),
-    "text/html",
-    "-morning.html",
-  );
+$("report").onclick = () => {
+  exportMorning(d).catch(() => window.alert("Refresh the selected shift and retry export."));
+};
 function theme(dark) {
   document.documentElement.classList.toggle("dark", dark);
   $("theme").textContent = dark ? "☀ Light" : "◐ Dark";
