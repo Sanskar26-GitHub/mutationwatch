@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MutationWatch | Morning report</title><style>* { box-sizing: border-box; }
+html { --bg: #f5f6fc; --card: #fff; --fg: #171935; --hint: #606680; --line: #e3e5f0; --purple: #6441ed; --good: #007960; --bad: #bc304d; --warn: #985005; --soft: #eeeaff; color-scheme: light; scroll-padding-top: 88px; }
+html.dark { --bg: #101222; --card: #1a1d31; --fg: #f2f1ff; --hint: #adb6d2; --line: #303550; --purple: #b4a3ff; --soft: #33295d; --good: #5ae5c3; --bad: #ff8fa0; --warn: #ffc477; color-scheme: dark; }
+body { margin: 0px; background: var(--bg); color: var(--fg); font-style: normal; font-variant: tabular-nums; font-size-adjust: none; font-language-override: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-weight: normal; font-stretch: normal; font-size: 15px; line-height: 1.5; font-family: "Segoe UI", Arial, sans-serif; }
+header, .brand, nav, .actions, #tools, .row, .headline, .legend, .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header, #tools, .row, .headline { justify-content: space-between; }
+header { position: sticky; top: 0px; z-index: 4; padding: 14px max(4%, 50% - 594px); background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { font-size: 21px; letter-spacing: -0.9px; font-weight: 750; }
+nav { gap: 26px; }
+a { color: var(--purple); text-decoration: none; font-weight: 600; }
+nav a { color: var(--hint); }
+a:hover { text-decoration: underline; }
+main { max-width: 1240px; margin: auto; padding: 30px 26px 55px; }
+button, select, input { font: 600 14px "Segoe UI", Arial, sans-serif; color: var(--fg); background: var(--card); border: 1px solid var(--line); padding: 10px 14px; border-radius: 10px; max-width: 100%; }
+button, select { cursor: pointer; }
+button:hover, select:hover { border-color: var(--purple); background: var(--soft); }
+button:disabled { opacity: 0.48; cursor: default; }
+:focus-visible { outline: 3px solid rgb(145, 131, 255); outline-offset: 2px; }
+.primary { background: rgb(99, 66, 236); color: white; border-color: transparent; }
+.primary:hover { background: rgb(71, 42, 186); }
+#shift { max-width: min(240px, 100%); }
+h1, h2, h3, p { margin: 0px; }
+h1 { font-size: 36px; letter-spacing: -1.6px; line-height: 1.2; }
+h2 { font-size: 19px; letter-spacing: -0.55px; }
+h3 { font-size: 16px; margin: 20px 0px 6px; }
+small, .label { font-size: 11px; letter-spacing: 1.45px; font-weight: 700; color: var(--purple); }
+#notice, p, .hint, time, footer { font-size: 13px; color: var(--hint); }
+#notice { margin: 12px 0px 18px; }
+p { margin-top: 8px; }
+section, .hero { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 23px; min-width: 0px; box-shadow: rgba(36, 53, 117, 0.016) 0px 4px 14px; }
+.hero { background: linear-gradient(106deg, rgb(20, 22, 55) 18%, rgb(54, 47, 136) 64%, rgb(132, 99, 250)); color: white; position: relative; overflow: hidden; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 26px 32px; isolation: isolate; }
+.sky { position: absolute; right: 0px; bottom: 0px; width: 65%; height: 100%; z-index: -1; }
+.hero small, .hero p { color: rgb(226, 222, 255); }
+.hero .headline { justify-content: flex-start; }
+.chip { display: inline-block; font: bold 11px / 1.6 "Segoe UI", Arial, sans-serif; letter-spacing: 0.4px; padding: 3px 9px; border-radius: 7px; background: color-mix(in srgb, currentcolor 10%, transparent 90%); }
+.hero .chip { background: rgba(21, 22, 48, 0.667); color: white; border: 1px solid rgba(255, 255, 255, 0.26); }
+.hero .chip::before { content: "● "; color: rgb(166, 156, 255); }
+.hero .chip.ok::before { color: rgb(71, 236, 193); }
+.hero .chip.bad::before { color: rgb(255, 133, 150); }
+.clock { font-size: 45px; letter-spacing: -2px; font-weight: 650; }
+.clock span { font-size: 15px; letter-spacing: 0px; color: rgb(221, 218, 252); font-weight: 500; }
+.track { height: 7px; border-radius: 8px; overflow: hidden; background: rgba(255, 255, 255, 0.208); width: min(410px, 90%); }
+.track i { height: 100%; display: block; background: rgb(92, 230, 206); border-radius: 10px; }
+.grid, .stats { display: grid; gap: 18px; margin: 18px 0px; grid-template-columns: 1.4fr 1fr; }
+.stats { grid-template-columns: repeat(4, 1fr); }
+.stats section { padding: 17px 20px; }
+.stats b { font-size: 30px; letter-spacing: -1px; }
+.stats .hint { font-weight: 600; font-size: 14px; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.warn { color: var(--warn); }
+.accent { color: var(--purple); }
+.big { font-size: 38px; font-weight: 700; letter-spacing: -1.6px; margin-right: 12px; }
+.chart { width: 100%; display: block; overflow: visible; margin-top: 6px; }
+.chart text { fill: var(--hint); font-size: 13px; }
+.point { cursor: pointer; }
+.point:hover circle, .point:focus circle { fill: var(--purple); r: 7px; }
+.donut { position: relative; width: 158px; height: 158px; margin: 15px auto; display: grid; place-items: center; }
+.donut svg { position: absolute; width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut div { text-align: center; line-height: 1.15; }
+.donut b { font-size: 29px; letter-spacing: -1px; }
+.legend { gap: 9px; justify-content: center; }
+.legend button { font-size: 13px; padding: 7px 9px; }
+.dot { display: inline-block; border-radius: 10px; width: 9px; height: 9px; margin-right: 6px; }
+.row { border-bottom: 1px solid var(--line); padding: 11px 0px; font-size: 14px; gap: 6px; }
+.filters { margin: 18px 0px 12px; }
+.filters input { flex: 1 1 0%; min-width: 140px; font-weight: 400; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px 7px; text-align: left; border-bottom: 1px solid var(--line); }
+th { color: var(--hint); font-weight: 600; }
+.scroll { overflow: auto; }
+td button { padding: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; text-align: left; color: var(--purple); white-space: nowrap; }
+td:last-child { text-align: right; }
+td .hint { font: 12px monospace; }
+#pager { margin-top: 15px; }
+.stream { max-height: 256px; overflow: auto; }
+.stream button { font: 13px monospace; padding: 4px 6px; }
+dialog { width: min(660px, 95%); max-height: 88vh; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 18px; padding: 24px; overflow-wrap: anywhere; }
+dialog::backdrop { background: rgba(16, 17, 37, 0.533); }
+#close { float: right; }
+pre { background: var(--bg); padding: 14px; border-radius: 10px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { overflow-wrap: anywhere; margin-top: 16px; }
+.report section { margin-top: 15px; }
+@media (max-width: 940px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .stats, .grid { gap: 12px; }
+  .stats section { padding: 13px; }
+  section { padding: 17px; }
+  .sky { width: 57%; }
+  #tools { align-items: flex-start; }
+  nav { gap: 12px; }
+}
+@media (max-width: 760px) {
+  header { position: static; }
+  nav { order: 3; width: 100%; justify-content: space-between; font-size: 14px; }
+  main { padding: 18px 12px; }
+  .grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .hero { padding: 20px; }
+  .hero p, .hero small, .clock { text-shadow: rgb(17, 17, 17) 0px 1px 4px; }
+  .sky { width: 100%; opacity: 0.47; }
+  .actions { gap: 7px; }
+  .actions select { flex-basis: 100%; max-width: 100% !important; }
+  .actions button { padding: 10px 8px; font-size: 13px; }
+  .clock { font-size: 36px; }
+  .filters > * { flex: 1 1 0%; }
+  .filters input { flex-basis: 100%; }
+  .brand { font-size: 19px; }
+  .stats .hint { font-size: 13px; }
+  .chart text { font-size: 17px; }
+  .hero .headline { gap: 7px; }
+}
+@media print {
+  body { background: white; }
+  section, .hero, tr { break-inside: avoid; }
+  .hero { print-color-adjust: exact; }
+  .scroll, .stream { overflow: visible; max-height: none; }
+  main { padding: 0px; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+}
+.sky { mask-image: linear-gradient(90deg, transparent, rgb(0, 0, 0) 25%); }
+#syncbar { margin-top: 18px; font-size: 14px; }
+#auto { accent-color: var(--purple); vertical-align: middle; }
+#notice { overflow-wrap: anywhere; }
+#pulse { margin-top: 3px; }</style><main class="report"><small>MUTATIONWATCH / MIDNIGHT PROTOCOL</small><h1>Morning report</h1><p>Captured 22/12/2026, 20:17:10 · Asia/Calcutta · Shift ended · Status as recorded</p><section style="margin-bottom:1rem"><h2>Shift summary</h2>
+  <p>Mutation score from 76.06% to 98.59%.
+  Omega recorded 6 mutation tasks and 16,278 separate audit checks.
+  Tirion generation records saved: 6.</p></section><div id="overview" class="hero"><svg class="sky" viewBox="0 0 760 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><radialGradient id="glow"><stop stop-color="#ffd5cc" stop-opacity=".8"/><stop offset="1" stop-color="#feacdf" stop-opacity="0"/></radialGradient><linearGradient id="fade"><stop stop-color="#141637"/><stop offset="1" stop-color="#141637" stop-opacity="0"/></linearGradient></defs>
+<circle cx="565" cy="94" r="178" fill="url(#glow)"/><circle cx="565" cy="94" r="48" fill="#fff2d8"/>
+<circle cx="0" cy="0" r="0.45" fill="white" opacity=".65"/><circle cx="191" cy="31" r="0.88" fill="white" opacity=".65"/><circle cx="382" cy="124" r="1.31" fill="white" opacity=".65"/><circle cx="573" cy="133" r="0.45" fill="white" opacity=".65"/><circle cx="5" cy="58" r="0.88" fill="white" opacity=".65"/><circle cx="196" cy="45" r="1.31" fill="white" opacity=".65"/><circle cx="387" cy="94" r="0.45" fill="white" opacity=".65"/><circle cx="578" cy="59" r="0.88" fill="white" opacity=".65"/><circle cx="10" cy="86" r="1.31" fill="white" opacity=".65"/><circle cx="201" cy="29" r="0.45" fill="white" opacity=".65"/><circle cx="392" cy="34" r="0.88" fill="white" opacity=".65"/><circle cx="583" cy="101" r="1.31" fill="white" opacity=".65"/><circle cx="15" cy="84" r="0.45" fill="white" opacity=".65"/><circle cx="206" cy="129" r="0.88" fill="white" opacity=".65"/><circle cx="397" cy="90" r="1.31" fill="white" opacity=".65"/><circle cx="588" cy="113" r="0.45" fill="white" opacity=".65"/><circle cx="20" cy="52" r="0.88" fill="white" opacity=".65"/><circle cx="211" cy="53" r="1.31" fill="white" opacity=".65"/><circle cx="402" cy="116" r="0.45" fill="white" opacity=".65"/><circle cx="593" cy="95" r="0.88" fill="white" opacity=".65"/><circle cx="25" cy="136" r="1.31" fill="white" opacity=".65"/><circle cx="216" cy="93" r="0.45" fill="white" opacity=".65"/><circle cx="407" cy="112" r="0.88" fill="white" opacity=".65"/><circle cx="598" cy="47" r="1.31" fill="white" opacity=".65"/><circle cx="30" cy="44" r="0.45" fill="white" opacity=".65"/><circle cx="221" cy="103" r="0.88" fill="white" opacity=".65"/><circle cx="412" cy="78" r="1.31" fill="white" opacity=".65"/><circle cx="603" cy="115" r="0.45" fill="white" opacity=".65"/><circle cx="35" cy="68" r="0.88" fill="white" opacity=".65"/><circle cx="226" cy="83" r="1.31" fill="white" opacity=".65"/><circle cx="417" cy="14" r="0.45" fill="white" opacity=".65"/><circle cx="608" cy="7" r="0.88" fill="white" opacity=".65"/><circle cx="40" cy="62" r="1.31" fill="white" opacity=".65"/><circle cx="231" cy="33" r="0.45" fill="white" opacity=".65"/><circle cx="422" cy="66" r="0.88" fill="white" opacity=".65"/><circle cx="613" cy="15" r="1.31" fill="white" opacity=".65"/><circle cx="45" cy="26" r="0.45" fill="white" opacity=".65"/><circle cx="236" cy="99" r="0.88" fill="white" opacity=".65"/><circle cx="427" cy="88" r="1.31" fill="white" opacity=".65"/><circle cx="618" cy="139" r="0.45" fill="white" opacity=".65"/><circle cx="50" cy="106" r="0.88" fill="white" opacity=".65"/><circle cx="241" cy="135" r="1.31" fill="white" opacity=".65"/><circle cx="432" cy="80" r="0.45" fill="white" opacity=".65"/><circle cx="623" cy="87" r="0.88" fill="white" opacity=".65"/><circle cx="55" cy="10" r="1.31" fill="white" opacity=".65"/><circle cx="246" cy="141" r="0.45" fill="white" opacity=".65"/><circle cx="437" cy="42" r="0.88" fill="white" opacity=".65"/><circle cx="628" cy="5" r="1.31" fill="white" opacity=".65"/><circle cx="60" cy="30" r="0.45" fill="white" opacity=".65"/><circle cx="251" cy="117" r="0.88" fill="white" opacity=".65"/><circle cx="442" cy="120" r="1.31" fill="white" opacity=".65"/><circle cx="633" cy="39" r="0.45" fill="white" opacity=".65"/><circle cx="65" cy="20" r="0.88" fill="white" opacity=".65"/><circle cx="256" cy="63" r="1.31" fill="white" opacity=".65"/><circle cx="447" cy="22" r="0.45" fill="white" opacity=".65"/>
+<path d="M350 72l83-38-76 39zM674 42h12m-6-6v12M483 91h10m-5-5v10" stroke="#fff" fill="#fff" opacity=".7"/>
+<path fill="#8872da" d="M0 160L220 130 310 155 390 113 435 129 485 99 530 124 583 104 620 115 677 85 760 115V220H0"/>
+<path fill="#5946b6" d="M0 170L208 112 317 147 417 131 500 162 615 111 645 126 713 76 760 103V220H0"/>
+<path fill="#392f82" d="M0 144L200 173 353 126 480 171 577 158 636 135 680 140 760 91V220H0"/>
+<path fill="#211e58" d="M0 166L215 119 377 169 482 198 606 174 717 132 760 138V220H0"/>
+<path fill="#141636" d="M0 160L171 140 325 192 540 220 760 143V220H0"/>
+<path fill="#141636" transform="translate(540 221) scale(0.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(544 219.61) scale(1.1325)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(548 218.22) scale(0.8825000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(552 216.83) scale(0.6325000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(556 215.44) scale(0.3825)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(560 214.05) scale(1.195)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(564 212.66) scale(0.9450000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(568 211.27) scale(0.6950000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(572 209.88) scale(0.445)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(576 208.49) scale(1.2575)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(580 207.1) scale(1.0075)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(584 205.71) scale(0.7575000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(588 204.32) scale(0.5075000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(592 202.93) scale(1.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(596 201.54) scale(1.07)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(600 200.15) scale(0.8200000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(604 198.76) scale(0.5700000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(608 197.37) scale(0.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(612 195.98) scale(1.1325)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(616 194.59) scale(0.8825000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(620 193.2) scale(0.6325000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(624 191.81) scale(0.3825)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(628 190.42000000000002) scale(1.195)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(632 189.03) scale(0.9450000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(636 187.64) scale(0.6950000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(640 186.25) scale(0.445)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(644 184.86) scale(1.2575)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(648 183.47) scale(1.0075)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(652 182.08) scale(0.7575000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(656 180.69) scale(0.5075000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(660 179.3) scale(1.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(664 177.91) scale(1.07)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(668 176.52) scale(0.8200000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(672 175.13) scale(0.5700000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(676 173.74) scale(0.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(680 172.35) scale(1.1325)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(684 170.96) scale(0.8825000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(688 169.57) scale(0.6325000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(692 168.18) scale(0.3825)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(696 166.79000000000002) scale(1.195)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(700 165.4) scale(0.9450000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(704 164.01) scale(0.6950000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(708 162.62) scale(0.445)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(712 161.23000000000002) scale(1.2575)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(716 159.84) scale(1.0075)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(720 158.45) scale(0.7575000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(724 157.06) scale(0.5075000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(728 155.67000000000002) scale(1.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(732 154.28) scale(1.07)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(736 152.89) scale(0.8200000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(740 151.5) scale(0.5700000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(744 150.11) scale(0.32)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(748 148.72) scale(1.1325)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(752 147.32999999999998) scale(0.8825000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/><path fill="#141636" transform="translate(756 145.94) scale(0.6325000000000001)" d="M-6 2L-3-5H-5L-2-12H-4L0-24 4-12H2L5-5H3L6 2Z"/>
+<rect width="360" height="220" fill="url(#fade)"/></svg><div class="headline"><span class="chip good">COMPLETED</span><small>live · ACTIVE TIME</small></div>
+ <div class="clock">07:00:01 <span>/ 7 hours</span></div><div class="track"><i style="width:100%"></i></div>
+ <p><span>100.0% of target</span> &nbsp; · &nbsp; Started 21/12/2026, 22:58:46</p></div>
+ <div class="stats"><section><div class="hint">Mutation tasks</div><b class="accent">6</b></section><section><div class="hint">Accepted</div><b class="good">5</b></section><section><div class="hint">Rejected</div><b class="warn">0</b></section><section><div class="hint">All failures</div><b class="bad">1</b></section></div>
+ <div class="grid"><section><div class="headline"><h2>Mutation score</h2><small>STRYKER</small></div><span class="big">98.59%</span><b class="good">+22.54 pp</b><svg class="chart" viewBox="0 0 568 171" aria-label="Mutation score by decision"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#8864ff" stop-opacity=".32"/><stop offset="1" stop-color="#8864ff" stop-opacity=".01"/></linearGradient></defs>
+ <text y="16">100%</text><path stroke="var(--line)" d="M48 12H545"/><text y="79">85%</text><path stroke="var(--line)" d="M48 75H545"/><text y="142">70%</text><path stroke="var(--line)" d="M48 138H545"/>
+ <path fill="url(#area)" d="M48 138 L48,112.56338028169016 L130.5,100.73239436619721 L213,65.23943661971833 L295.5,29.746478873239464 L378,29.746478873239464 L460.5,23.83098591549296 L543,17.915492957746448 V138Z"/><path stroke="var(--purple)" stroke-width="3.5" stroke-linejoin="round" fill="none" d="M48,112.56338028169016 L130.5,100.73239436619721 L213,65.23943661971833 L295.5,29.746478873239464 L378,29.746478873239464 L460.5,23.83098591549296 L543,17.915492957746448"/>
+ <g class="point" ><title>Baseline · 76.06%</title><circle cx="48" cy="112.56338028169016" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="48" y="164" text-anchor="middle">Base</text></g><g class="point" ><title>Decision 1 · 78.87%</title><circle cx="130.5" cy="100.73239436619721" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="130.5" y="164" text-anchor="middle">1</text></g><g class="point" ><title>Decision 2 · 87.32%</title><circle cx="213" cy="65.23943661971833" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="213" y="164" text-anchor="middle">2</text></g><g class="point" ><title>Decision 3 · 95.77%</title><circle cx="295.5" cy="29.746478873239464" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="295.5" y="164" text-anchor="middle">3</text></g><g class="point" ><title>Decision 4 · 95.77%</title><circle cx="378" cy="29.746478873239464" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="378" y="164" text-anchor="middle">4</text></g><g class="point" ><title>Decision 5 · 97.18%</title><circle cx="460.5" cy="23.83098591549296" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="460.5" y="164" text-anchor="middle">5</text></g><g class="point" ><title>Decision 6 · 98.59%</title><circle cx="543" cy="17.915492957746448" r="5" stroke="var(--purple)" stroke-width="3" fill="var(--card)"/><text x="543" y="164" text-anchor="middle">6</text></g></svg><p id="point">Baseline 76.06% · 6 mutation decisions</p></section>
+ <section><div class="headline"><h2>Interaction audit</h2><small>CHECKS</small></div><div class="donut"><svg viewBox="0 0 160 160" fill="none" stroke-width="16"><circle cx="80" cy="80" r="68" stroke="var(--line)"/><circle cx="80" cy="80" r="68" pathLength="100" stroke="#7055ef" stroke-dasharray="99.98771347831429 100" stroke-dashoffset="0"/><circle cx="80" cy="80" r="68" pathLength="100" stroke="#f4a637" stroke-dasharray="0.006143260842855387 100" stroke-dashoffset="-99.98771347831429"/><circle cx="80" cy="80" r="68" pathLength="100" stroke="#1cba9d" stroke-dasharray="0.006143260842855387 100" stroke-dashoffset="-99.99385673915715"/></svg><div><b>16,278</b><br><span class="hint">total checks</span></div></div>
+ <div class="legend"><span data-filter="DETECTED"><i class="dot" style="background:#7055ef"></i>Detected 16,276</span><span data-filter="SURVIVED"><i class="dot" style="background:#f4a637"></i>Survived 1</span><span data-filter="CONTROL_PASS"><i class="dot" style="background:#1cba9d"></i>Control passed 1</span></div><p>Includes controls. These checks are separate from the mutation score.</p></section></div>
+ <section><h2>Mutation decisions · earliest first</h2><div class="row"><span>1. TASK-52decc435650d2c4 · src/sample/shipping.ts</span><b>ACCEPTED · Survived → Killed</b></div><div class="row"><span>2. TASK-1c813508538abbe4 · src/sample/order.ts</span><b>ACCEPTED · Survived → Killed</b></div><div class="row"><span>3. TASK-3d52f8bae845f1b8 · src/sample/order.ts</span><b>ACCEPTED · Survived → Killed</b></div><div class="row"><span>4. TASK-a34dd643511bc509 · No verification report</span><b>FAILED</b></div><div class="row"><span>5. TASK-7f0d046b5e01d82f · src/sample/discount.ts</span><b>ACCEPTED · Survived → Killed</b></div><div class="row"><span>6. TASK-e6b175808272c6c2 · src/sample/shipping.ts</span><b>ACCEPTED · Survived → Killed</b></div><h3>Next steps</h3><p>Investigate 1 failed task. Review 1 surviving interaction for missing assertions or equivalent behavior.</p><h3>FAILED · TASK-a34dd643511bc509</h3><p>Omega recorded a failure during verification at 23:04:33. Check the private task error before retrying. The workflow event alone does not explain the cause.</p><h3>SURVIVED · QUALITY-a7379fca9e1904c86b3175a7</h3><p>The suite ran 42 tests without detecting this change. Review the replacement below.</p><div class="row"><span>discount</span><b>amount &lt;= 0</b></div><p>Check the boundary at zero. If zero is valid, test that it returns zero without throwing, then rerun the surviving check.</p><pre>expect(calculateDiscount(0)).toBe(0)</pre></section><div class="grid"><section><h2>Shift history</h2><div class="row"><span>Started</span><b>21/12/2026, 22:58:46</b></div><div class="row"><span>Heartbeat</span><b>22/12/2026, 05:58:47</b></div><div class="row"><span>Active time</span><b>07:00:01</b></div><div class="row"><span>Commit</span><b>25763d2e</b></div><div class="row"><span>Tirion · saved generation records</span><b>6</b></div><div class="stream"><div class="row"><span>START</span><b>21/12/2026, 22:58:46</b></div><div class="row"><span>COMPLETED</span><b>22/12/2026, 05:58:47</b></div></div><p>Active time excludes downtime. A resume continues the same shift.</p></section><section id="quality"><div class="headline"><h2>SonarQube Cloud</h2><span class="chip good">OK</span></div><div class="row"><span>Bugs</span><b>0</b></div><div class="row"><span>Vulnerabilities</span><b>0</b></div><div class="row"><span>Code smells</span><b>0</b></div><div class="row"><span>Duplication</span><b>0.00%</b></div><div class="row"><span>Coverage</span><b>Not reported</b></div><p>Independent project snapshot · 22/12/2026, 20:03:42</p><a href="https://sonarcloud.io/project/overview?id=Sanskar26-GitHub_mutationwatch" target="_blank" rel="noreferrer">Open project ↗</a></section></div><footer>shift-1797874126549-a905063b · Baseline 8a94eb91 · Commit 25763d2ed1a08e4c643c215cda1e66f15882a823</footer></main></html>
