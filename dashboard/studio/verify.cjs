@@ -72,26 +72,32 @@ function verify() {
     "WORK_EXHAUSTED",
   ];
   const numeric = (value) => (Number.isFinite(value) ? value : null);
-  console.log(
-    JSON.stringify(
-      {
-        status: statuses.find((name) => name === s.status) ?? "UNKNOWN",
-        activeHours: s.activeDurationMs / 3600000,
-        baseline: numeric(s.originalScore),
-        finalScore: numeric(s.currentScore),
-        counts,
-        lifecycle,
-        longestClosedSegmentHours: longest / 3600000,
-        maxEventGapSeconds: gap / 1000,
-        invalidLogLines: bad,
-      },
-      null,
-      2,
-    ),
+  return JSON.stringify(
+    {
+      status: statuses.find((name) => name === s.status) ?? "UNKNOWN",
+      activeHours: s.activeDurationMs / 3600000,
+      baseline: numeric(s.originalScore),
+      finalScore: numeric(s.currentScore),
+      counts,
+      lifecycle,
+      longestClosedSegmentHours: longest / 3600000,
+      maxEventGapSeconds: gap / 1000,
+      invalidLogLines: bad,
+    },
+    null,
+    2,
   );
 }
 try {
-  verify();
+  const summary = verify();
+  const folder = fs.mkdtempSync(
+    path.join(require("node:os").homedir(), "MutationWatch-verification-"),
+  );
+  fs.writeFileSync(path.join(folder, "summary.json"), summary, {
+    flag: "wx",
+    mode: 0o600,
+  });
+  console.log("Summary saved in your home folder under MutationWatch-verification-*.");
 } catch {
   console.error("Unable to verify shift.");
   process.exitCode = 1;

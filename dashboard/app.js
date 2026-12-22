@@ -150,8 +150,8 @@ $("#export").onclick = () => {
 $("#search").oninput = historyList;
 $("#filter").onchange = historyList;
 $("#refresh").onclick = refreshData;
-function refreshData(id) {
-  load(id).catch(() => console.error("Dashboard refresh failed."));
+function refreshData() {
+  load().catch(() => console.error("Dashboard refresh failed."));
 }
 refreshData();
 setInterval(refreshData, 10000);
