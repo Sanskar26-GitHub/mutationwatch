@@ -95,7 +95,7 @@ select,
 input {
   font:
     600 14px "Segoe UI",
-    Arial;
+    Arial, sans-serif;
   color: var(--fg);
   background: var(--card);
   border: 1px solid var(--line);
@@ -208,7 +208,7 @@ section,
   display: inline-block;
   font:
     bold 11px/1.6 "Segoe UI",
-    Arial;
+    Arial, sans-serif;
   letter-spacing: 0.4px;
   padding: 3px 9px;
   border-radius: 7px;

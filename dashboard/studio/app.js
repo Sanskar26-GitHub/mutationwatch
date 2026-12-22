@@ -446,7 +446,7 @@ function tick() {
       }
     }
   }
-  if (!busy && auto.checked && running && now >= nextPoll) load(s.shiftId);
+  if (!busy && auto.checked && running && now >= nextPoll) refreshData(s.shiftId);
 }
 async function load(id = "") {
   if (busy) return;
@@ -521,7 +521,10 @@ auto.onchange = () => {
   nextPoll = 0;
   tick();
 };
-$("refresh").onclick = () => load(d?.shift?.shiftId);
-$("shift").onchange = () => load($("shift").value);
+$("refresh").onclick = () => refreshData(d?.shift?.shiftId);
+$("shift").onchange = () => refreshData($("shift").value);
 setInterval(tick, 1000);
-load();
+function refreshData(id) {
+  load(id).catch(() => console.error("Dashboard refresh failed."));
+}
+refreshData();

@@ -89,7 +89,13 @@ export function renderCandidate(task: Task, answer: string): string {
   const { fn, file } = sample(task);
   if (typeof answer !== 'string' || answer.length > 16000)
     throw new Error('Invalid candidate response size');
-  const data: unknown = parseCases(answer.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1'), fn);
+  let body = answer.trim();
+  if (body.length >= 6 && body.startsWith('```') && body.endsWith('```')) {
+    body = body.slice(3, -3);
+    if (body.slice(0, 4).toLowerCase() === 'json') body = body.slice(4);
+    body = body.trim();
+  }
+  const data: unknown = parseCases(body, fn);
   if (
     !record(data) ||
     !exact(data, ['cases']) ||

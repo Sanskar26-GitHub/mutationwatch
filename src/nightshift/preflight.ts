@@ -1,6 +1,6 @@
 import { discover, inspect, signature } from "./interactions.js";
 import { loadBaseline } from "../analyzer/report-check.js";
-import { spawnSync } from "node:child_process";
+import { accessSync, constants, statSync } from "node:fs";
 import {
   existsSync,
   mkdirSync,
@@ -9,7 +9,7 @@ import {
   writeFileSync,
   readFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { delimiter, isAbsolute, join } from "node:path";
 import { saveJson } from "../analyzer/logger.js";
 export async function preflight(root: string, pilot: boolean) {
   const b = loadBaseline(root),
@@ -17,10 +17,17 @@ export async function preflight(root: string, pilot: boolean) {
   const counts = [0, 1, 2, 3].map(
     (i) => jobs.filter((j) => j.edits.length === i).length,
   );
-  const tirion =
-    process.platform === "win32"
-      ? spawnSync("where.exe", ["tirion.exe"]).status === 0
-      : spawnSync("sh", ["-c", "command -v tirion"]).status === 0;
+  const binary = process.platform === "win32" ? "tirion.exe" : "tirion";
+  const tirion = (process.env.PATH ?? "").split(delimiter).some(dir => {
+    if (!isAbsolute(dir)) return false;
+    const file = join(dir, binary);
+    try {
+      accessSync(file, constants.X_OK);
+      return statSync(file).isFile();
+    } catch {
+      return false;
+    }
+  });
   const tools = [
     "vitest/vitest.mjs",
     "@stryker-mutator/core/bin/stryker.js",

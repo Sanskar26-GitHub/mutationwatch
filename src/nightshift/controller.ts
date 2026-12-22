@@ -2,7 +2,12 @@ import { discover, inspect, signature } from "./interactions.js";
 import { execFileSync } from "node:child_process";
 function revision(root: string) {
   try {
-    return execFileSync("git", ["rev-parse", "HEAD"], {
+    const locations = process.platform === "win32"
+      ? ["C:/Program Files/Git/cmd/git.exe", "C:/Program Files/Git/bin/git.exe"]
+      : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+    const git = locations.find(file => fs.existsSync(file));
+    if (!git) return "unknown";
+    return execFileSync(git, ["rev-parse", "HEAD"], {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],

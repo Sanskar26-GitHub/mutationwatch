@@ -149,6 +149,9 @@ $("#export").onclick = () => {
 };
 $("#search").oninput = historyList;
 $("#filter").onchange = historyList;
-$("#refresh").onclick = load;
-load();
-setInterval(load, 10000);
+$("#refresh").onclick = refreshData;
+function refreshData(id) {
+  load(id).catch(() => console.error("Dashboard refresh failed."));
+}
+refreshData();
+setInterval(refreshData, 10000);
