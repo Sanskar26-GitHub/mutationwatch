@@ -1,0 +1,31 @@
+{
+  "shiftId": "shift-1797874126549-a905063b",
+  "commit": "25763d2ed1a08e4c643c215cda1e66f15882a823",
+  "timelineUTC": [
+    [
+      "START",
+      "2026-12-21T17:28:46.616Z"
+    ],
+    [
+      "COMPLETED",
+      "2026-12-22T00:28:47.854Z"
+    ]
+  ],
+  "activeHours": 7.000340555555556,
+  "longestSegmentHours": 7.000343888888889,
+  "maxEventGapSeconds": 24.233,
+  "maxResultGapSeconds": 114.152,
+  "invalidLines": 0,
+  "omittedEvents": 0,
+  "baseline": 76.05633802816901,
+  "finalScore": 98.59154929577466,
+  "counts": {
+    "ACCEPTED": 5,
+    "FAILED": 1,
+    "CONTROL_PASS": 1,
+    "DETECTED": 16276,
+    "SURVIVED": 1
+  },
+  "review": [],
+  "note": "Filtered controller events only. Times in UTC. Gap alerts are review aids. Confirm unattended operation manually."
+}
